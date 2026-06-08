@@ -174,3 +174,54 @@ async def handle_modal_close(page: Page) -> bool:
         logger.debug("Error closing modal: %s", e)
 
     return False
+
+
+# ---------------------------------------------------------------------------
+# Input validation helpers
+# ---------------------------------------------------------------------------
+
+import re as _re
+
+_LINKEDIN_USERNAME_RE = _re.compile(r"^[a-zA-Z0-9\-]{2,100}$")
+_LINKEDIN_COMPANY_RE = _re.compile(r"^[a-zA-Z0-9\-\.]{2,100}$")
+_LINKEDIN_THREAD_ID_RE = _re.compile(r"^[0-9]{5,30}$")
+
+
+def validate_linkedin_username(username: str) -> str:
+    """Validate a LinkedIn username before it is embedded in a URL.
+
+    LinkedIn usernames are alphanumeric with hyphens, 2-100 characters.
+    Raises ValueError for anything that doesn't match to prevent URL
+    manipulation (path traversal, query-string injection, etc.).
+    """
+    if not username or not isinstance(username, str):
+        raise ValueError("linkedin_username must be a non-empty string")
+    if not _LINKEDIN_USERNAME_RE.match(username):
+        raise ValueError(
+            f"Invalid linkedin_username {username!r}. "
+            "Only letters, digits, and hyphens are allowed (2-100 chars)."
+        )
+    return username
+
+
+def validate_linkedin_company(company: str) -> str:
+    """Validate a LinkedIn company slug before URL embedding."""
+    if not company or not isinstance(company, str):
+        raise ValueError("company identifier must be a non-empty string")
+    if not _LINKEDIN_COMPANY_RE.match(company):
+        raise ValueError(
+            f"Invalid company identifier {company!r}. "
+            "Only letters, digits, hyphens, and dots are allowed (2-100 chars)."
+        )
+    return company
+
+
+def validate_thread_id(thread_id: str) -> str:
+    """Validate a LinkedIn thread ID before URL embedding."""
+    if not thread_id or not isinstance(thread_id, str):
+        raise ValueError("thread_id must be a non-empty string")
+    if not _LINKEDIN_THREAD_ID_RE.match(thread_id):
+        raise ValueError(
+            f"Invalid thread_id {thread_id!r}. Must be a numeric string (5-30 digits)."
+        )
+    return thread_id

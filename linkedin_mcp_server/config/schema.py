@@ -74,6 +74,11 @@ class ServerConfig:
     port: int = 8000
     path: str = "/mcp"
     tool_timeout_seconds: float = DEFAULT_TOOL_TIMEOUT_SECONDS
+    # Optional bearer token for HTTP transport authentication.
+    # Set MCP_AUTH_TOKEN env var to require callers to supply
+    # "Authorization: Bearer <token>" on every request.
+    # Has no effect when transport is stdio.
+    auth_token: str | None = None
 
     def validate(self) -> None:
         """Validate server configuration values."""

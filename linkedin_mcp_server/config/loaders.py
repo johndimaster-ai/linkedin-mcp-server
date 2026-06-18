@@ -64,6 +64,7 @@ class EnvironmentKeys:
     CHROME_PATH = "CHROME_PATH"
     USER_DATA_DIR = "USER_DATA_DIR"
     TOOL_TIMEOUT = "TOOL_TIMEOUT"
+    MCP_AUTH_TOKEN = "MCP_AUTH_TOKEN"
 
 
 def is_interactive_environment() -> bool:
@@ -180,6 +181,10 @@ def load_from_env(config: AppConfig) -> AppConfig:
     # Custom Chrome/Chromium executable path
     if chrome_path_env := os.environ.get(EnvironmentKeys.CHROME_PATH):
         config.browser.chrome_path = chrome_path_env
+
+    # Bearer token for HTTP transport authentication (no effect on stdio)
+    if auth_token_env := os.environ.get(EnvironmentKeys.MCP_AUTH_TOKEN):
+        config.server.auth_token = auth_token_env.strip() or None
 
     return config
 

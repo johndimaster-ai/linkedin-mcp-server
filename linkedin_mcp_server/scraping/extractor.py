@@ -29,6 +29,9 @@ from linkedin_mcp_server.core.utils import (
     handle_modal_close,
     scroll_job_sidebar,
     scroll_to_bottom,
+    validate_linkedin_username,
+    validate_linkedin_company,
+    validate_thread_id,
 )
 from linkedin_mcp_server.scraping.connection import ActionSignals
 from linkedin_mcp_server.scraping.link_metadata import (
@@ -1380,7 +1383,7 @@ class LinkedInExtractor:
             {url, sections: {name: text}, profile_urn?: str}
         """
         requested = requested | {"main_profile"}
-        base_url = f"https://www.linkedin.com/in/{username}"
+        base_url = f"https://www.linkedin.com/in/{validate_linkedin_username(username)}"
         sections: dict[str, str] = {}
         references: dict[str, list[Reference]] = {}
         section_errors: dict[str, dict[str, Any]] = {}
@@ -1643,7 +1646,7 @@ class LinkedInExtractor:
         """
         from linkedin_mcp_server.scraping.connection import detect_connection_state
 
-        url = f"https://www.linkedin.com/in/{username}/"
+        url = f"https://www.linkedin.com/in/{validate_linkedin_username(username)}/"
 
         profile = await self.scrape_person(username, {"main_profile"})
         page_text = profile.get("sections", {}).get("main_profile", "")
@@ -1817,7 +1820,7 @@ class LinkedInExtractor:
             Dict with url and sidebar_profiles mapping section key to list of
             /in/username/ paths. Sections absent from the page are omitted.
         """
-        url = f"https://www.linkedin.com/in/{username}/"
+        url = f"https://www.linkedin.com/in/{validate_linkedin_username(username)}/"
         await self._navigate_to_page(url)
         await detect_rate_limit(self._page)
 
@@ -2327,7 +2330,7 @@ class LinkedInExtractor:
         if index < 0:
             raise LinkedInScraperException(f"index must be non-negative (got {index}).")
 
-        profile_url = f"https://www.linkedin.com/in/{linkedin_username}/"
+        profile_url = f"https://www.linkedin.com/in/{validate_linkedin_username(linkedin_username)}/"
         await self._navigate_to_page(profile_url)
         await detect_rate_limit(self._page)
 
@@ -2373,7 +2376,7 @@ class LinkedInExtractor:
             {url, sections: {name: text}}
         """
         requested = requested | {"about"}
-        base_url = f"https://www.linkedin.com/company/{company_name}"
+        base_url = f"https://www.linkedin.com/company/{validate_linkedin_company(company_name)}"
         sections: dict[str, str] = {}
         references: dict[str, list[Reference]] = {}
         section_errors: dict[str, dict[str, Any]] = {}
@@ -2457,7 +2460,7 @@ class LinkedInExtractor:
         Returns:
             {url, sections: {employees: text}, references: {employees: [...]}}
         """
-        url = f"https://www.linkedin.com/company/{company_name}/people/"
+        url = f"https://www.linkedin.com/company/{validate_linkedin_company(company_name)}/people/"
         if keywords:
             url += f"?keywords={quote_plus(keywords)}"
         extracted = await self.extract_page(url, section_name="employees")
@@ -3127,7 +3130,7 @@ class LinkedInExtractor:
 
         if thread_id:
             await self._navigate_to_page(
-                f"https://www.linkedin.com/messaging/thread/{thread_id}/"
+                f"https://www.linkedin.com/messaging/thread/{validate_thread_id(thread_id)}/"
             )
         else:
             await self._open_conversation_by_username(
@@ -3222,7 +3225,7 @@ class LinkedInExtractor:
             profile_urn: Optional profile URN (e.g. ACoAAB...) to construct the
                 compose URL directly, bypassing the Message-button lookup.
         """
-        profile_url = f"https://www.linkedin.com/in/{linkedin_username}/"
+        profile_url = f"https://www.linkedin.com/in/{validate_linkedin_username(linkedin_username)}/"
         await self._navigate_to_page(profile_url)
         await detect_rate_limit(self._page)
 
